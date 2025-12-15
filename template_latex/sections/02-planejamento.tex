@@ -1,0 +1,45 @@
+\section{Planejamento e Especificação BDD}
+
+Nesta etapa, definimos o escopo dos testes e a especificação dos cenários utilizando a linguagem Gherkin. O foco foi cobrir o fluxo crítico de um usuário no sistema \textit{SauceDemo}: autenticação e seleção de produtos para compra.
+
+\subsection{Funcionalidade Selecionada: Fluxo de Compra}
+A funcionalidade escolhida engloba o processo de login e a adição de itens ao carrinho de compras. Esta escolha justifica-se pela criticidade destas etapas em qualquer e-commerce: o login garante a segurança e identificação do usuário, enquanto o carrinho é o mecanismo central de conversão de vendas.
+
+\textbf{Papel do Usuário:} Cliente da loja virtual.\
+\textbf{Objetivo:} Realizar login e selecionar produtos para compra.
+
+\subsection{Cenários BDD}
+Os cenários foram escritos em um arquivo \texttt{.feature}, seguindo estritamente a sintaxe do Gherkin. Abaixo apresentamos a especificação planejada:
+
+\begin{verbatim}
+Feature: Purchase Flow on SauceDemo
+  As a customer
+  I want to login and add items to the cart
+  So that I can purchase them
+
+  Background:
+    Given I am on the SauceDemo login page
+
+  Scenario: Successful Login
+    When I login with valid credentials "standard_user" and "secret_sauce"
+    Then I should be redirected to the inventory page
+    And the products list should be visible
+
+  Scenario Outline: Add items to cart
+    Given I am logged in as "standard_user"
+    When I add the item "<item_name>" to the cart
+    Then the cart badge should show "<count>"
+
+    Examples:
+      | item_name                 | count |
+      | Sauce Labs Backpack       | 1     |
+      | Sauce Labs Bike Light     | 1     |
+      | Sauce Labs Bolt T-Shirt   | 1     |
+\end{verbatim}
+
+\subsection{Justificativa das Escolhas}
+\begin{itemize}
+    \item \textbf{Background:} Utilizado para evitar repetição do passo de navegação inicial, comum a todos os cenários.
+    \item \textbf{Scenario (Login):} Valida o "caminho feliz" da autenticação, pré-requisito para as demais ações.
+    \item \textbf{Scenario Outline (Carrinho):} Escolhido para testar a funcionalidade de adição ao carrinho com múltiplos produtos diferentes, demonstrando a capacidade de reutilização de código de teste e validação de dados variados (Data Driven Testing).
+\end{itemize}

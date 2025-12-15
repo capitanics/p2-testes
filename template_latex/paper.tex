@@ -1,0 +1,120 @@
+\documentclass[12pt,a4paper]{article}
+
+% ==============================================================================
+% 1. CONFIGURAÇÕES BÁSICAS E FONTE
+% ==============================================================================
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage{indentfirst}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage[a4paper,top=3cm,bottom=2cm,left=3cm,right=2cm]{geometry}
+\usepackage{microtype}
+
+% DICA PARA ARCH LINUX:
+% Se puder, instale 'texlive-lang-portuguese' (sudo pacman -S texlive-lang-portuguese)
+% e descomente a linha abaixo. Isso corrige hifenização e termos como "Disponível em".
+% \usepackage[brazil]{babel}
+
+% ==============================================================================
+% 2. PACOTES GRÁFICOS E TABELAS
+% ==============================================================================
+
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage[table,xcdraw]{xcolor}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{tikz}
+\usetikzlibrary{shapes,arrows,positioning,calc,fit,backgrounds}
+\usepackage{enumitem}
+
+% ==============================================================================
+% 3. LINKS E URLS (ESTE BLOCO DEVE VIR ANTES DA BIBLIOGRAFIA)
+% ==============================================================================
+
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    filecolor=black,
+    citecolor=black,
+    urlcolor=blue,
+    pdftitle={Relatório P2 - BDD com Cucumber},
+    pdfauthor={Matheus Capitani Silveira},
+    breaklinks=true
+}
+
+% xurl deve vir DEPOIS de hyperref e ANTES de abntex2cite para funcionar melhor
+\usepackage{xurl}
+\def\UrlBreaks{\do\/\do-\do\.\do\:\do\a\do\b\do\c\do\d\do\e\do\f\do\g\do\h\do\i\do\j\do\k\do\l\do\m\do\n\do\o\do\p\do\q\do\r\do\s\do\t\do\u\do\v\do\w\do\x\do\y\do\z\do\0\do\1\do\2\do\3\do\4\do\5\do\6\do\7\do\8\do\9}
+
+% ==============================================================================
+% 4. BIBLIOGRAFIA ABNT (DEVE SER CARREGADO APÓS HYPERREF)
+% ==============================================================================
+
+\usepackage[alf]{abntex2cite}
+
+% Compatibilidade com comandos antigos (se existirem no texto)
+\newcommand{\citep}[1]{\cite{#1}}
+\newcommand{\citet}[1]{\citeonline{#1}}
+
+% ==============================================================================
+% 5. AJUSTES FINAIS DE TOLERÂNCIA
+% ==============================================================================
+
+\tolerance=9999
+\emergencystretch=10pt
+\hbadness=10000
+\vbadness=10000
+\hfuzz=2pt
+\vfuzz=2pt
+\usepackage{hyphenat}
+\setlength{\parskip}{0.3em}
+\setlength{\parindent}{1.25cm}
+
+% ==============================================================================
+% INFORMAÇÕES DO DOCUMENTO
+% ==============================================================================
+
+\title{\textbf{Aplicação de BDD em Sistema Real: Automação de Testes no SauceDemo com Cucumber}}
+
+\author{
+    Matheus Capitani Silveira\\
+    Caio Almeida Carvalho Lima\\
+    \\
+    \small Universidade Tecnológica Federal do Paraná (UTFPR)\\
+    \small Disciplina: CCH - Teste de Software\\
+}
+
+\date{Dezembro de 2025}
+
+% ==============================================================================
+% CORPO DO DOCUMENTO
+% ==============================================================================
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+\noindent
+Este trabalho apresenta a aplicação da metodologia Behavior Driven Development (BDD) na especificação e automação de testes para um sistema real. O objeto de estudo selecionado foi o \textit{SauceDemo} (Swag Labs), uma plataforma de e-commerce utilizada para práticas de QA. Foram elaborados cenários utilizando a sintaxe Gherkin para as funcionalidades de Login e Adição de Produtos ao Carrinho, incluindo o uso de \textit{Scenario Outlines}. A validação foi realizada por meio da implementação dos testes automatizados utilizando a ferramenta Cucumber em conjunto com Selenium WebDriver e Node.js. O relatório detalha as escolhas técnicas, a estrutura dos cenários e a implementação, demonstrando a conformidade com os requisitos da avaliação.
+
+\vspace{0.3cm}
+\noindent
+\textbf{Palavras-chave:} Teste de Software. BDD. Cucumber. Selenium. Automação. SauceDemo.
+\end{abstract}
+
+% Seções
+\input{sections/01-introducao}
+\input{sections/02-planejamento}
+\input{sections/03-implementacao}
+\input{sections/04-conclusao}
+
+\end{document}

@@ -1,0 +1,49 @@
+\section{Processo de Manutenção e Governança da Mudança}
+
+O padrão IEEE 14764:2022 estabelece framework sistemático para manutenção de software, reconhecendo que manutenção não é coleção ad hoc de correções mas processo disciplinado requerendo planejamento, controle e métricas. O padrão define seis atividades iterativas e interdependentes.
+
+\textit{Implementação do Processo} estabelece infraestrutura: define responsabilidades organizacionais, estabelece procedimentos operacionais, provisiona recursos (ferramentas, ambientes, pessoal), e estabelece métricas de acompanhamento. Esta fase frequentemente negligenciada determina efetividade de atividades subsequentes.
+
+\textit{Análise de Problemas e Modificações} recebe requisições de manutenção (defeitos, solicitações de mudança, adaptações tecnológicas) e as classifica segundo tipo (corretiva, adaptativa, perfectiva, preventiva), urgência e impacto. Análise determina se modificação justifica-se técnica e economicamente.
+
+\textit{Implementação de Modificações} executa mudanças através de ciclo controlado: desenvolvimento em ambiente isolado, testes em múltiplos níveis (unitário, integração, sistema, aceitação), documentação de código e processo, e preparação para deploy.
+
+\textit{Revisão e Aceitação} valida que modificação atende requisitos sem introduzir regressões. Inclui testes de aceitação formais, revisão por stakeholders, e aprovação para produção.
+
+\textit{Migração} gerencia transição de sistemas para novas plataformas ou versões, incluindo conversão de dados, treinamento de usuários e operação paralela quando necessário.
+
+\textit{Aposentadoria} gerencia descontinuação controlada de sistemas, incluindo arquivamento de dados, transição para sistemas sucessores e descomissionamento de infraestrutura \citep{ieee14764}.
+
+\textbf{Gestão de Configuração de Software (SCM).} SCM fornece espinha dorsal técnica para manutenção controlada através de quatro funções interdependentes.
+
+\textit{Identificação de Itens de Configuração} estabelece granularidade de controle: quais artefatos são rastreados (código-fonte, bibliotecas, scripts de build, configurações, documentação) e como são nomeados e versionados. Decisões de granularidade impactam rastreabilidade: granularidade excessiva gera overhead; insuficiente compromete rastreabilidade.
+
+\textit{Controle de Versões} registra histórico completo de modificações através de sistemas como Git. Branching strategies (Git Flow, GitHub Flow, trunk-based development) determinam como trabalho paralelo é coordenado. Commits atômicos e mensagens descritivas estabelecem rastreabilidade bidirecional entre código e requisitos.
+
+\textit{Baselines} estabelecem snapshots conhecidos e testados do sistema, representando estados estáveis. Releases de produção, marcos de projeto e configurações certificadas constituem baselines. Possibilitam rollback controlado quando problemas emergem e fornecem pontos de comparação para análise de regressão.
+
+\textit{Auditoria de Configuração} verifica consistência entre configuração pretendida e real, prevenindo \textit{configuration drift} onde ambientes de produção divergem gradualmente de especificações documentadas. Ferramentas de Infrastructure as Code (Terraform, Ansible) tratam configuração como código, permitindo auditoria automatizada \citep{estublier2000}.
+
+\textbf{Controle de Mudanças.} Controle de mudanças estrutura decisões sobre modificações através de processo formal que balanceia agilidade com governança.
+
+Requisição formal documenta modificação proposta incluindo justificativa de negócio, especificação técnica e critérios de aceitação. Formalização não implica burocracia: em contextos ágeis, user story bem escrita pode constituir requisição formal.
+
+Análise de impacto avalia modificação multidimensionalmente: esforço de desenvolvimento e teste, riscos técnicos (probabilidade de regressão, dependências afetadas), impacto em usuários (downtime, retreinamento), e custo-benefício. Ferramentas de análise de dependências automatizam identificação de código afetado.
+
+Aprovação por autoridade apropriada varia segundo criticidade: modificações de baixo risco podem ter aprovação automatizada através de CI/CD passando; modificações críticas requerem comitê de mudanças (Change Advisory Board). Chave é proporcionalidade: governança excessiva paralisa; insuficiente gera caos.
+
+Implementação coordenada executa mudança minimizando disrupção: janelas de manutenção para sistemas críticos, feature flags para ativação gradual, canary deployments para validação em subconjunto de usuários.
+
+Verificação através de testes valida funcionalidade e ausência de regressões. Test automation pyramid (unitários > integração > UI) otimiza cobertura vs. tempo de execução.
+
+Rastreabilidade completa conecta requisição inicial, código modificado, testes executados, aprovações obtidas e deploy realizado, estabelecendo auditoria completa essencial para sistemas regulados \citep{ieee14764}.
+
+\textbf{Riscos Sistêmicos de Falhas de Processo.} Processos robustos não são burocracia dispensável mas salvaguardas essenciais contra falhas catastróficas. Três casos ilustram consequências.
+
+Em junho de 2012, Royal Bank of Scotland (RBS) sofreu falha em processamento de pagamentos afetando 6,5 milhões de clientes por semana. Investigação revelou que atualização de software foi deployada sem testes adequados em ambiente crítico. Ausência de processo de controle de mudanças e testes inadequados causaram prejuízo estimado em £175 milhões e dano reputacional irreparável.
+
+Software médico de radioterapia Therac-25 causou overdoses fatais devido a modificação não rastreada em cálculo de dosagem. Sistema anterior (Therac-20) possuía intertravamentos físicos redundantes; versão nova confiava exclusivamente em software. Race condition em código modificado permitia ativação simultânea de feixe intenso sem blindagem. Ausência de rastreabilidade entre código e requisitos de segurança, combinada com testes inadequados, resultou em mortes evitáveis.
+
+Plataforma de e-commerce sofreu incidente onde mudança não aprovada em sistema de precificação gerou preços negativos, permitindo que clientes fossem pagos por compras. Bug foi deployado diretamente em produção contornando processo de aprovação sob pressão de deadline. Empresa teve prejuízo de milhões antes de detecção.
+
+Estes casos demonstram que processos de SCM e controle de mudanças não são overhead dispensável mas mecanismos essenciais de confiabilidade. Em sistemas críticos (financeiros, médicos, infraestrutura), processos robustos são requisito ético e legal, não opção \citep{ieee14764}.

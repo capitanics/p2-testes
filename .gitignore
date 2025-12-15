@@ -1,0 +1,21 @@
+# Node.js
+node_modules/
+package-lock.json
+
+# LaTeX Temporary Files
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+*.dvi
+*.lof
+*.lot
+
+# OS generated files
+.DS_Store
+Thumbs.db

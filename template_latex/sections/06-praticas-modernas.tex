@@ -1,0 +1,53 @@
+\section{Manutenção sob a Ótica da Engenharia de Software Moderna}
+
+Práticas contemporâneas redefinem manutenção fundamentalmente, transformando-a de atividade reativa sequencial em processo contínuo e proativo integrado ao desenvolvimento. Esta transformação reflete mudança de paradigma: de software como produto entregue para software como serviço continuamente evoluído.
+
+\textbf{DevOps e Continuous Delivery.} DevOps integra desenvolvimento e operações através de três pilares fundamentais: responsabilidade compartilhada (equipes possuem código em produção), automação extensiva (eliminação de toil manual), e feedback loops rápidos (telemetria de produção informa desenvolvimento).
+
+Continuous Integration (CI) automatiza construção e teste de código a cada commit, detectando defeitos de integração em minutos vs. dias. Continuous Delivery (CD) estende automação até produção, possibilitando deploy de qualquer commit aprovado. Continuous Deployment leva ao extremo: todo commit que passa testes automaticamente vai para produção sem intervenção manual.
+
+Impacto quantificável segundo pesquisa DORA: elite performers (top 7\% das organizações) deployam sob demanda (múltiplas vezes por dia) com Change Failure Rate menor que 15\% e MTTR menor que 1 hora. Organizações low performers deployam mensalmente a semestralmente, com CFR de 46-60\% e MTTR de semanas a meses. Diferença não é apenas velocidade mas previsibilidade e estabilidade.
+
+Paradoxo de frequência: intuitivamente, deploys frequentes deveriam aumentar risco; empiricamente, reduzem. Deploys frequentes contêm mudanças menores (menor blast radius), equipes desenvolvem expertise em deploy seguro, e problemas são detectados rapidamente quando mudanças são pequenas e recentes.
+
+Desafio contemporâneo identificado em State of CI/CD 2024: proliferação de ferramentas gera complexidade. Organizações com mais de 4 ferramentas em pipeline (build, test, deploy, monitoring) apresentam desempenho pior que aquelas com toolchains consolidados. Recomendação: buscar simplicidade e integração sobre feature completeness \citep{forsgren2018,cicd2024,kim2016}.
+
+\textbf{Observabilidade.} Observabilidade transcende monitoramento tradicional fundamentalmente. Monitoramento responde perguntas conhecidas antecipadamente (''servidor está up?'', ''latência média está abaixo de SLO?''); observabilidade permite investigação de problemas desconhecidos (''por que requisições de usuários em região X estão lentas?'').
+
+Três pilares constituem observabilidade: \textit{logs} (eventos discretos timestamped descrevendo o que aconteceu), \textit{métricas} (agregações numéricas ao longo do tempo), e \textit{traces} distribuídos (representação de requisição através de múltiplos serviços). Correlação entre pilares permite investigação de causa raiz: métrica mostra latência anômala, trace identifica serviço lento, log revela erro específico.
+
+Impacto em manutenção é transformacional. Diagnóstico proativo detecta degradação antes de falha total: aumento gradual de latência indica necessidade de otimização. Compreensão de comportamento real em produção supera especulação: telemetria revela quais funcionalidades são usadas, quais caminhos de código são frequentes, quais queries são lentas. Redução dramática de MTTR através de investigação guiada por dados vs. reprodução manual.
+
+Ferramentas modernas (Datadog, Grafana, Prometheus, Honeycomb) democratizam observabilidade através de UIs exploratórias. Desafio: custo de telemetria granular pode ser proibitivo; requer sampling inteligente e retenção escalonada \citep{majors2022,ibm2024observability}.
+
+\textbf{Site Reliability Engineering (SRE).} SRE, desenvolvido no Google, trata operações como problema de engenharia de software, aplicando princípios de software para resolver desafios operacionais.
+
+\textit{Automação de Toil.} SRE define toil como trabalho manual, repetitivo, automatizável, tático, sem valor duradouro e crescendo linearmente com serviço. Política: máximo 50\% do tempo de SRE pode ser dedicado a toil; restante deve focar engenharia (automação, melhorias de sistema, projetos). Quando toil excede 50\%, organizações devem contratar ou reduzir escopo.
+
+\textit{Error Budgets.} Conceito revolucionário: confiabilidade perfeita (100\%) não é objetivo desejável pois impede inovação. SRE estabelece Service Level Objective (SLO) baseado em necessidades de negócio (ex: 99.9\% de uptime mensal = 43 minutos de downtime permitido). Diferença entre SLO e 100\% constitui error budget: capital de confiabilidade que pode ser ''gasto'' em deploys arriscados, experimentação e inovação.
+
+Quando error budget é consumido (indisponibilidade excede allowance), prioridade automaticamente muda de features para confiabilidade: deploys congelam até estabilidade ser restaurada. Quando error budget permanece, equipes são encorajadas a aumentar velocidade. Mecanismo elegante balanceando inovação e estabilidade através de incentivos alinhados.
+
+\textit{SLIs/SLOs/SLAs.} Service Level Indicators (SLIs) são métricas quantitativas de aspecto de serviço (latência, disponibilidade, throughput). SLOs são targets para SLIs (latência p99 < 200ms). SLAs são contratos com consequências quando SLOs são violados (créditos, penalidades). Hierarquia: SLIs medem realidade, SLOs definem sucesso, SLAs estabelecem accountability.
+
+Cultura de confiabilidade emerge através de postmortems sem culpa: quando incidentes ocorrem, foco é em aprendizado sistêmico (como processo falhou) vs. culpabilização individual. Resiliência por design: sistemas assumem falha de componentes e degradam graciosamente \citep{beyer2016,aws2024sre}.
+
+\textbf{IA e Automação Aplicada à Manutenção.} Inteligência Artificial está transformando aspectos de manutenção, embora com limitações importantes.
+
+Code completion (GitHub Copilot, Amazon CodeWhisperer, Tabnine) acelera escrita de código através de predição baseada em contexto. Impacto: redução de tempo para tarefas boilerplate; sugestão de idiomas e padrões. Limitação: modelos treinados em código público podem sugerir vulnerabilidades ou antipadrões prevalentes mas incorretos.
+
+Detecção automatizada de bugs via ML (DeepCode, Facebook Infer, Google ErrorProne) identifica padrões suspeitos em código através de análise estática com aprendizado de máquina. Superior a regras estáticas pois aprende de código específico da organização. Limitação: alta taxa de falsos positivos requer triagem humana.
+
+Análise de anomalias em logs e métricas identifica comportamentos anômalos automaticamente sem regras explícitas. Útil para detectar degradações sutis que passariam despercebidas. Limitação: modelos opacos dificultam explicação de alertas.
+
+Limitação fundamental: IA current não compreende semântica de código profundamente; gera código sintaticamente correto mas semanticamente incorreto; perpetua más práticas prevalentes em dados de treinamento. IA deve ser ferramenta de aumento (augmentation) de capacidade humana, não substituição. Julgamento experiente permanece insubstituível.
+
+\textbf{Pensamento Ágil e Integração Contínua de Manutenção.} Manifesto Ágil elimina dicotomia artificial entre desenvolvimento e manutenção, tratando software como fluxo contínuo de valor.
+
+Sprints incluem explicitamente refatoração e pagamento de dívida técnica como work items legítimos, não "tempo extra". Product Owner balanceia features vs. qualidade técnica através de backlog unificado.
+
+Definition of Done estende-se além de funcionalidade para abranger qualidade: código revisado, testes passando com cobertura adequada, documentação atualizada, métricas de qualidade dentro de limiares. DoD robusto previne acúmulo de dívida técnica.
+
+Retrospectivas melhoram processos continuamente: equipes refletem sobre o que funcionou, o que não funcionou, e como melhorar. Aplicado a manutenção: discussão sobre MTTR elevado leva a investimento em observabilidade; discussão sobre deploys arriscados leva a melhoria de CI/CD.
+
+Integração de manutenção em ciclo de desenvolvimento transforma-a de fase segregada para responsabilidade compartilhada contínua, alinhando incentivos e melhorando qualidade sistemicamente \citep{kim2016}.

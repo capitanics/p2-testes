@@ -1,0 +1,67 @@
+\section{Implementação e Execução}
+
+A automação foi implementada utilizando a linguagem JavaScript sobre a plataforma Node.js. A escolha desta stack deve-se à sua popularidade e ao vasto ecossistema de suporte para ferramentas de teste web.
+
+\subsection{Configuração do Ambiente}
+As dependências do projeto foram gerenciadas pelo \texttt{npm}. As principais bibliotecas utilizadas foram:
+\begin{itemize}
+    \item \texttt{@cucumber/cucumber}: O runner de testes e interpretador de Gherkin.
+    \item \texttt{selenium-webdriver}: Biblioteca para controle do navegador (Chrome).
+    \item \texttt{chai}: Biblioteca de asserções para validação dos resultados.
+\end{itemize}
+
+O comando de instalação utilizado foi:
+\begin{verbatim}
+npm install @cucumber/cucumber selenium-webdriver chai
+\end{verbatim}
+
+\subsection{Configuração do WebDriver (World.js)}
+Para gerenciar o ciclo de vida do navegador, foi criado um arquivo \texttt{features/support/world.js}. Nele, configuramos o ChromeDriver para rodar em modo \textit{headless} (sem interface gráfica), ideal para ambientes de servidor ou CI/CD.
+
+\begin{verbatim}
+Before(async function () {
+  const options = new chrome.Options();
+  options.addArguments('--headless');
+  options.addArguments('--window-size=1920,1080');
+
+  this.driver = await new Builder()
+    .forBrowser('chrome')
+    .setChromeOptions(options)
+    .build();
+});
+\end{verbatim}
+
+\subsection{Implementação dos Steps}
+Os passos descritos no arquivo \texttt{.feature} foram mapeados para funções JavaScript no arquivo \texttt{features/step\_definitions/steps.js}. Abaixo, um exemplo da implementação da lógica de login e verificação:
+
+\begin{verbatim}
+When('I login with valid credentials {string} and {string}', 
+  async function (username, password) {
+    await this.driver.findElement(By.id('user-name')).sendKeys(username);
+    await this.driver.findElement(By.id('password')).sendKeys(password);
+    await this.driver.findElement(By.id('login-button')).click();
+});
+
+Then('I should be redirected to the inventory page', async function () {
+  await this.driver.wait(until.urlContains('inventory.html'), 5000);
+  const url = await this.driver.getCurrentUrl();
+  expect(url).to.include('inventory.html');
+});
+\end{verbatim}
+
+\subsection{Instruções de Execução}
+Conforme os requisitos da avaliação, o código fonte completo está anexado a este relatório. Para executar os testes, siga os passos abaixo (detalhados também no arquivo \texttt{README.md}):
+
+\begin{enumerate}
+    \item Certifique-se de ter o \textbf{Node.js} e o \textbf{Google Chrome} instalados.
+    \item No diretório raiz do projeto, instale as dependências:
+    \begin{verbatim}
+npm install
+\end{verbatim}
+    \item Execute os testes com o comando:
+    \begin{verbatim}
+npx cucumber-js
+\end{verbatim}
+\end{enumerate}
+
+A ferramenta executará todos os cenários definidos e apresentará o resultado no terminal.

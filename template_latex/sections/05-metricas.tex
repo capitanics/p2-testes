@@ -1,0 +1,45 @@
+\section{Métricas e Avaliação da Manutenibilidade}
+
+Métricas quantitativas transformam manutenibilidade de conceito qualitativo abstrato em atributo mensurável, permitindo tomada de decisão baseada em evidências. O survey sistemático de Machado et al. (2023), analisando literatura de 2010-2022, revela predominância de métricas de produto (tamanho 38\%, complexidade 27\%, acoplamento 19\%) sobre métricas de processo e recursos. Esta predominância reflete facilidade de coleta automatizada mas pode negligenciar fatores organizacionais igualmente importantes.
+
+ISO/IEC 25010 define manutenibilidade através de cinco subcaracterísticas mensuráveis: modularidade (grau de composição por componentes discretos), reusabilidade (grau que ativos podem ser usados em múltiplos sistemas), analisabilidade (facilidade de diagnosticar defeitos), modificabilidade (facilidade de modificação sem introduzir defeitos), e testabilidade (facilidade de estabelecer critérios de teste). Framework fornece vocabulário comum mas requer operacionalização através de métricas concretas \citep{machado2023,iso25010}.
+
+\textbf{Métricas de Produto.} Métricas de produto avaliam atributos intrínsecos de artefatos de software, sendo coletáveis através de análise estática automatizada.
+
+\textit{Complexidade Ciclomática (McCabe)} quantifica número de caminhos linearmente independentes através de grafo de controle de fluxo de função. Calculada como $CC = E - N + 2P$ onde $E$ é arestas, $N$ nós e $P$ componentes conexos. Interpretação: $CC \leq 10$ indica baixa complexidade (facilmente testável); $11 \leq CC \leq 20$ indica complexidade moderada (requer atenção); $CC > 20$ indica alta complexidade (candidata urgente a refatoração).
+
+Coleta: ferramentas de análise estática (SonarQube, ESLint, Pylint) integradas a CI/CD calculam CC automaticamente, bloqueando merge quando excede limiar. Aplicação em equipe real: estabelecer limiar em Definition of Done ($CC \leq 15$), gerar alertas em revisão de código, e rastrear distribuição de CC no sistema para identificar hotspots de complexidade.
+
+Limitação crítica: CC mede apenas complexidade estrutural (ramificações e loops), não complexidade cognitiva (facilidade de compreensão humana). Função com $CC = 5$ mas nomenclatura obscura pode ser mais difícil de manter que função com $CC = 12$ mas lógica clara. SonarQube introduziu métrica complementar de Complexidade Cognitiva que penaliza aninhamento e quebras de fluxo linear \citep{mccabe1976}.
+
+\textit{Índice de Manutenibilidade (MI)} combina múltiplas métricas em score 0-100 através de fórmula: $MI = 171 - 5.2 \ln(HV) - 0.23 CC - 16.2 \ln(LOC)$ onde $HV$ é Volume Halstead, $CC$ Complexidade Ciclomática e $LOC$ linhas de código. Interpretação: $MI \geq 85$ indica alta manutenibilidade (baixo esforço de manutenção); $65 \leq MI < 85$ indica manutenibilidade moderada; $MI < 65$ indica baixa manutenibilidade (candidata a reescrita).
+
+Coleta: Visual Studio Code Metrics, SonarQube e ferramentas similares calculam MI automaticamente. Aplicação: rastrear evolução de MI ao longo do tempo; identificar módulos com MI decrescente como indicadores de dívida técnica acumulando; estabelecer limiar mínimo para aceitação.
+
+Limitação: MI pode ser "gamed" através de manipulações cosméticas. Decomposição artificial de função em múltiplas subfunções reduz LOC e CC de cada unidade, melhorando MI sem melhorar compreensibilidade real. Formatação verbosa infla LOC artificialmente. MI deve ser interpretado contextualmente, não como meta absoluta \citep{halstead1977}.
+
+\textbf{Métricas de Processo.} Métricas de processo avaliam eficiência e efetividade de atividades de manutenção, sendo coletadas através de ferramentas de gestão de projetos e monitoramento.
+
+\textit{Mean Time to Repair (MTTR)} mede tempo médio entre identificação de defeito e resolução completa em produção. Calculado como: $MTTR = \frac{\sum_{i=1}^{n} (t_{resolução_i} - t_{detecção_i})}{n}$. Interpretação: MTTR decrescente indica melhoria de manutenibilidade; MTTR crescente indica acúmulo de dívida técnica ou aumento de complexidade.
+
+Coleta: sistemas de issue tracking (Jira, GitHub Issues, Linear) registram timestamps de criação e fechamento automaticamente. Integração com monitoramento (Datadog, New Relic) permite correlação entre incidentes de produção e tickets.
+
+Aplicação em equipe real: estabelecer SLOs por severidade (P0: MTTR < 1h; P1: MTTR < 4h; P2: MTTR < 24h); monitorar tendência de MTTR em dashboards de engenharia; investigar outliers (tickets com MTTR >> média indicam código problemático).
+
+Limitação fundamental: MTTR não distingue complexidade de defeitos. Defeito trivial (typo em mensagem) e defeito complexo (race condition em sistema distribuído) contribuem igualmente para média. Equipes podem "game" métrica fechando tickets prematuramente ou fragmentando defeitos complexos em múltiplos tickets simples. Mitigação requer segmentação por tipo e severidade \citep{forsgren2018}.
+
+\textit{Change Failure Rate (CFR)} mede percentual de mudanças em produção que resultam em degradação de serviço requerendo hotfix, rollback ou patch emergencial. Calculado como: $CFR = \frac{deployments \ falhados}{total \ de \ deployments} \times 100\%$. DORA Research (DevOps Research and Assessment) estabelece benchmarks: elite performers < 15\%; high performers < 20\%; medium 21-45\%; low > 45\%.
+
+Coleta: integração entre CI/CD (Jenkins, GitHub Actions, CircleCI) e monitoramento de produção. Deploy é classificado como "falhado" se seguido por rollback, hotfix dentro de 24h, ou violação de SLO.
+
+Aplicação em equipe real: rastrear CFR em dashboard de engenharia; estabelecer budget de erro (ex: máximo 15\%); quando CFR excede limiar, pausar features para investir em qualidade (testes, observabilidade); correlacionar CFR com práticas (revisão de código, cobertura de testes) para identificar alavancas de melhoria.
+
+Limitação: CFR pode desencorajar deploy frequente. Equipes com medo de falhas reduzem frequência de deploy, acumulando mudanças em releases grandes e arriscadas (paradoxo de frequência). Métricas devem ser balanceadas: CFR baixo com deploy frequency baixo indica aversão a risco; CFR baixo com deploy frequency alto indica excelência técnica \citep{forsgren2018}.
+
+\textbf{Gaming Metrics e Lei de Goodhart.} Lei de Goodhart, formulada por economista britânico Charles Goodhart, afirma: "quando medida se torna meta, deixa de ser boa medida". Quando métricas são vinculadas a incentivos (bônus, promoções, avaliações de desempenho), comportamentos disfuncionais emergem para otimizar métrica às custas de objetivo real.
+
+Exemplos documentados: engenheiros decompõem funções artificialmente para reduzir CC abaixo de limiar, gerando proliferação de funções triviais que reduzem coesão. Tickets são fechados prematuramente para melhorar MTTR, com defeitos retornando posteriormente. Equipes reduzem frequência de deploy para minimizar CFR, acumulando mudanças arriscadas. Código é formatado verbosamente para inflar LOC e melhorar MI.
+
+Mitigação requer uso responsável de métricas. Métricas devem funcionar como diagnóstico (termômetro) não como meta (termostato). Interpretação deve ser contextualizada considerando natureza do trabalho, maturidade da equipe e características do sistema. Múltiplas métricas balanceadas (balanced scorecard) previnem otimização unidimensional. Conversas qualitativas sobre saúde técnica complementam quantificação \citep{machado2023}.
+
+O objetivo não é maximizar ou minimizar métricas individuais, mas mantê-las em faixas saudáveis que permitam evolução sustentável. Engenharia efetiva de manutenção requer síntese de métricas quantitativas com julgamento qualitativo experiente.
