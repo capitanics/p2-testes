@@ -32,20 +32,22 @@ Before(async function () {
 \end{verbatim}
 
 \subsection{Implementação dos Steps}
-Os passos descritos no arquivo \texttt{.feature} foram mapeados para funções JavaScript no arquivo \texttt{features/step\_definitions/steps.js}. Abaixo, um exemplo da implementação da lógica de login e verificação:
+Os passos descritos no arquivo \texttt{.feature} foram mapeados para funções JavaScript no arquivo \texttt{features/step\_definitions/steps.js}. Abaixo, um exemplo da lógica de checkout e validação final:
 
 \begin{verbatim}
-When('I login with valid credentials {string} and {string}', 
-  async function (username, password) {
-    await this.driver.findElement(By.id('user-name')).sendKeys(username);
-    await this.driver.findElement(By.id('password')).sendKeys(password);
-    await this.driver.findElement(By.id('login-button')).click();
+When('I proceed to checkout with details {string} {string} {string}', 
+  async function (firstName, lastName, zip) {
+    await this.driver.findElement(By.className('shopping_cart_link')).click();
+    await this.driver.wait(until.elementLocated(By.id('checkout')), 5000).click();
+    // Preenchimento do formulário omitido para brevidade
+    await this.driver.wait(until.elementLocated(By.id('finish')), 5000).click();
 });
 
-Then('I should be redirected to the inventory page', async function () {
-  await this.driver.wait(until.urlContains('inventory.html'), 5000);
-  const url = await this.driver.getCurrentUrl();
-  expect(url).to.include('inventory.html');
+Then('I should see the order confirmation {string}', async function (message) {
+  const header = await this.driver.wait(
+    until.elementLocated(By.className('complete-header')), 5000);
+  const text = await header.getText();
+  expect(text).to.equal(message);
 });
 \end{verbatim}
 
@@ -64,4 +66,4 @@ npx cucumber-js
 \end{verbatim}
 \end{enumerate}
 
-A ferramenta executará todos os cenários definidos e apresentará o resultado no terminal.
+A ferramenta executará todos os cenários definidos (Login, Login com Erro, Carrinho e Checkout) e apresentará o resultado no terminal.

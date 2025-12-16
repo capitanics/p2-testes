@@ -1,21 +1,18 @@
 \section{Planejamento e Especificação BDD}
 
-Nesta etapa, definimos o escopo dos testes e a especificação dos cenários utilizando a linguagem Gherkin. O foco foi cobrir o fluxo crítico de um usuário no sistema \textit{SauceDemo}: autenticação e seleção de produtos para compra.
+Nesta etapa, definimos o escopo dos testes e a especificação dos cenários utilizando a linguagem Gherkin. O foco foi cobrir não apenas o "caminho feliz" (login e compra com sucesso), mas também validar a robustez do sistema através de testes negativos.
 
-\subsection{Funcionalidade Selecionada: Fluxo de Compra}
-A funcionalidade escolhida engloba o processo de login e a adição de itens ao carrinho de compras. Esta escolha justifica-se pela criticidade destas etapas em qualquer e-commerce: o login garante a segurança e identificação do usuário, enquanto o carrinho é o mecanismo central de conversão de vendas.
+\subsection{Funcionalidade Selecionada: Fluxo de Compra Completo}
+A funcionalidade escolhida engloba o ciclo de vida crítico do usuário no e-commerce: autenticação (sucesso e falha), seleção de produtos, checkout e finalização do pedido.
 
-\textbf{Papel do Usuário:} Cliente da loja virtual.\
-\textbf{Objetivo:} Realizar login e selecionar produtos para compra.
+\textbf{Papel do Usuário:} Cliente da loja virtual.\\
+\textbf{Objetivo:} Realizar compras de forma segura e eficiente.
 
 \subsection{Cenários BDD}
-Os cenários foram escritos em um arquivo \texttt{.feature}, seguindo estritamente a sintaxe do Gherkin. Abaixo apresentamos a especificação planejada:
+Abaixo apresentamos a especificação planejada, demonstrando o uso de \textit{Background}, \textit{Scenario Outline} e passos \textit{And}:
 
 \begin{verbatim}
 Feature: Purchase Flow on SauceDemo
-  As a customer
-  I want to login and add items to the cart
-  So that I can purchase them
 
   Background:
     Given I am on the SauceDemo login page
@@ -24,6 +21,10 @@ Feature: Purchase Flow on SauceDemo
     When I login with valid credentials "standard_user" and "secret_sauce"
     Then I should be redirected to the inventory page
     And the products list should be visible
+
+  Scenario: Login with locked out user
+    When I login with valid credentials "locked_out_user" and "secret_sauce"
+    Then I should see an error message containing "locked out"
 
   Scenario Outline: Add items to cart
     Given I am logged in as "standard_user"
@@ -34,12 +35,17 @@ Feature: Purchase Flow on SauceDemo
       | item_name                 | count |
       | Sauce Labs Backpack       | 1     |
       | Sauce Labs Bike Light     | 1     |
-      | Sauce Labs Bolt T-Shirt   | 1     |
+
+  Scenario: Complete a purchase successfully
+    Given I am logged in as "standard_user"
+    And I add the item "Sauce Labs Fleece Jacket" to the cart
+    When I proceed to checkout with details "Matheus" "Silveira" "123456"
+    Then I should see the order confirmation "Thank you for your order!"
 \end{verbatim}
 
 \subsection{Justificativa das Escolhas}
 \begin{itemize}
-    \item \textbf{Background:} Utilizado para evitar repetição do passo de navegação inicial, comum a todos os cenários.
-    \item \textbf{Scenario (Login):} Valida o "caminho feliz" da autenticação, pré-requisito para as demais ações.
-    \item \textbf{Scenario Outline (Carrinho):} Escolhido para testar a funcionalidade de adição ao carrinho com múltiplos produtos diferentes, demonstrando a capacidade de reutilização de código de teste e validação de dados variados (Data Driven Testing).
+    \item \textbf{Caminho Infeliz (Login Bloqueado):} Escolhido para demonstrar a capacidade de testar o tratamento de erros e mensagens de feedback ao usuário.
+    \item \textbf{Fluxo End-to-End (Checkout):} Valida a integração entre múltiplos componentes do sistema (Carrinho -> Formulário -> Confirmação).
+    \item \textbf{Scenario Outline:} Utilizado para testar a robustez da adição de diferentes produtos reutilizando o mesmo código de teste.
 \end{itemize}
